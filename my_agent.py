@@ -1,24 +1,26 @@
+from mcp.server.fastmcp import FastMCP
 import pandas as pd
-from mcp.server.fastmcp import FastMCPServer
 
-server = FastMCPServer("ExcelAgent")
+# Create the MCP server
+server = FastMCP("excel-agent")
 
-# --- Tool function ---
-def max_salary_tool(file_path: str):
+print("🚀 My MCP agent has started and is running...")
+
+# Define the tool
+@server.tool()
+def find_highest_salary(file_path: str) -> dict:
     """
-    Reads an Excel file with 'name' and 'salary' columns 
-    and returns the person with the maximum salary.
+    Reads an Excel file and returns the employee with the highest salary.
     """
     df = pd.read_excel(file_path)
-    max_row = df.loc[df['salary'].idxmax()]
-    return {"name": max_row['name'], "salary": int(max_row['salary'])}
+    max_row = df.loc[df["Salary"].idxmax()]
+    return {"Name": max_row["Name"], "Salary": max_row["Salary"]}
 
-# --- Register the tool ---
-server.register_tool(
-    "max_salary",
-    max_salary_tool,
-    description="Find who has the maximum salary in the Excel file"
-)
-
+# --- Run locally for testing ---
 if __name__ == "__main__":
+    # Test the function directly (without MCP client)
+    result = find_highest_salary("employees.xlsx")  # <-- replace with your file
+    print("📊 Highest Salary:", result)
+
+    # Start MCP server (for external clients to connect)
     server.run()
